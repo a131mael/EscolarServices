@@ -10,7 +10,9 @@ public enum TipoMensagem {
 	
 	AVISO_TRANSPORTE_SERA_SUSPENSO_AMANHA("Aviso Transporte sera suspenso amanha"),
 	
-	AVISO_TRANSPORTE_SERA_CANCELADO_AMANHA("Aviso Transporte sera cancelado amanha");
+	AVISO_TRANSPORTE_SERA_CANCELADO_AMANHA("Aviso Transporte sera cancelado amanha"),
+
+	AVISO_PROTESTO("Aviso de protesto em 5 dias uteis");
 	
 	
 	private String tipo;
