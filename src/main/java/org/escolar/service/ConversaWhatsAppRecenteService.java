@@ -26,8 +26,13 @@ public class ConversaWhatsAppRecenteService {
 	/** Substitui todo o conteúdo da tabela pela lista atual de conversas ativas. */
 	public void substituirTodas(List<ConversaWhatsAppRecente> novas) {
 		em.createQuery("DELETE FROM ConversaWhatsAppRecente").executeUpdate();
+		// sem o flush/clear, o persistence context fica dessincronizado do
+		// delete em massa (JPQL bulk delete não atualiza o contexto) e o
+		// persist/merge seguinte não reinsere direito
+		em.flush();
+		em.clear();
 		for (ConversaWhatsAppRecente c : novas) {
-			em.merge(c);
+			em.persist(c);
 		}
 	}
 }
