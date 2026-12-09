@@ -22,4 +22,12 @@ public class ConversaWhatsAppRecenteService {
 				ConversaWhatsAppRecente.class)
 				.getResultList();
 	}
+
+	/** Substitui todo o conteúdo da tabela pela lista atual de conversas ativas. */
+	public void substituirTodas(List<ConversaWhatsAppRecente> novas) {
+		em.createQuery("DELETE FROM ConversaWhatsAppRecente").executeUpdate();
+		for (ConversaWhatsAppRecente c : novas) {
+			em.merge(c);
+		}
+	}
 }
