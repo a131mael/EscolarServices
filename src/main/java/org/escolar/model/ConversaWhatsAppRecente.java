@@ -8,10 +8,10 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 /**
- * Cache das conversas ativas do WhatsApp (Wati) da Favo, escrito pelo
- * Gerenciador (AtualizadorConversasWhatsAppFavo, a cada 15min) e lido aqui
- * pelo Escolar. So existem aqui conversas com ultima mensagem de menos de
- * 24h - mais velho que isso o Gerenciador nao escreve/mantem.
+ * Cache das conversas ativas do WhatsApp (Wati) da Favo, escrito pela rotina
+ * automática do Escolar (org.escola.rotina.AtualizadorConversasWhatsAppFavo,
+ * a cada 15min). So existem aqui conversas com ultima mensagem de menos de
+ * 24h - mais velho que isso a rotina nao escreve/mantem.
  */
 @Entity
 @Table(name = "conversa_whatsapp_recente")
@@ -35,6 +35,11 @@ public class ConversaWhatsAppRecente {
 
 	@Column(name = "atualizado_em")
 	private Date atualizadoEm;
+
+	/** Marcado manualmente pelo usuário - some da lista até chegar mensagem
+	 *  nova (momento mais recente que o que estava quando foi resolvido). */
+	@Column(name = "resolvido")
+	private boolean resolvido;
 
 	public String getTelefone() {
 		return telefone;
@@ -82,5 +87,13 @@ public class ConversaWhatsAppRecente {
 
 	public void setAtualizadoEm(Date atualizadoEm) {
 		this.atualizadoEm = atualizadoEm;
+	}
+
+	public boolean isResolvido() {
+		return resolvido;
+	}
+
+	public void setResolvido(boolean resolvido) {
+		this.resolvido = resolvido;
 	}
 }
