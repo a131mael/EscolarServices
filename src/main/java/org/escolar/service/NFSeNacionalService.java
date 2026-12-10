@@ -75,6 +75,9 @@ public class NFSeNacionalService {
 	/** NBS correspondente a "Servicos de transporte escolar" (confirmado no ANEXO B oficial) */
 	private static final String CNBS_TRANSPORTE_ESCOLAR = "104011210";
 
+	/** Margem de seguranca pro passado aplicada ao dhEmi, ver comentario em montarDps. */
+	private static final long MARGEM_DHEMI_MS = 60_000;
+
 	public static class ResultadoEmissao {
 		public boolean sucesso;
 		public String chaveAcesso;
@@ -203,8 +206,17 @@ public class NFSeNacionalService {
 		sdfUtc.setTimeZone(TimeZone.getTimeZone("America/Sao_Paulo"));
 		SimpleDateFormat sdfData = new SimpleDateFormat("yyyy-MM-dd");
 
+		// confirmado no Adonai em producao (10/12/2026, nota rejeitada E0008): o
+		// "dataHoraProcessamento" que a Sefin registra pode ficar alguns segundos
+		// atras do nosso relogio (ambos sincronizados, mas o processamento deles
+		// demora um pouco pra "carimbar" o horario) - se o dhEmi for o instante
+		// exato do envio, as vezes fica tecnicamente DEPOIS do carimbo deles e a
+		// nota e rejeitada. Usar uma margem de seguranca pro passado evita isso
+		// sem afetar a validade da nota (dhEmi so precisa ser "recente").
+		Date dhEmiComMargem = new Date(System.currentTimeMillis() - MARGEM_DHEMI_MS);
+
 		add(doc, infDps, "tpAmb", producao ? "1" : "2");
-		add(doc, infDps, "dhEmi", sdfUtc.format(new Date()));
+		add(doc, infDps, "dhEmi", sdfUtc.format(dhEmiComMargem));
 		add(doc, infDps, "verAplic", "EscolarFavo1.0");
 		add(doc, infDps, "serie", "00001");
 		add(doc, infDps, "nDPS", String.valueOf(Long.parseLong(idDps.substring(30))));
